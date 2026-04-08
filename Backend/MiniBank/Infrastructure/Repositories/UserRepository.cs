@@ -21,10 +21,11 @@ public class UserRepository : IUserRepository
         return user;
     }
 
-    public async Task<User> LoginAsync(string username, string password)
+    public async Task<User> LoginAsync(string email, string password)
     {
-        return await _dbContext.Users.FirstOrDefaultAsync(u => u.Name.ToLower() == username.ToLower() && u.Password == password) ?? throw new InvalidOperationException();
-        
+        return await _dbContext.Users.FirstOrDefaultAsync(u =>
+            u.Email == email && u.Password == password);
+
     }
 
     public async Task<User> GetUserByIdAsync(Guid id)

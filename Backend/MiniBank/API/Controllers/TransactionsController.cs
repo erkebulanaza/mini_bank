@@ -1,10 +1,12 @@
 ﻿using Application.Contracts.Interfaces;
 using Application.DTOs.TransferDTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/[controller]")]
 public class TransactionsController : ControllerBase
 {
@@ -21,7 +23,7 @@ public class TransactionsController : ControllerBase
     {
         return Ok(await _service.AddTransactionAsync(dto));
     }
-
+    
     [HttpGet]
     public async Task<IActionResult> GetAllTransactionsAsync()
     {

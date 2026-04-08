@@ -10,6 +10,7 @@ public class User
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
     public decimal Balance { get; set; }
+    public string Role { get; set; }
 
 
     public User(string name, string email, string password)
@@ -21,6 +22,7 @@ public class User
         IsBlocked = false;
         CreatedAt = DateTime.UtcNow;
         Balance= 0;
+        Role = "User";
     }
 
     public void UpdateUser(string name, string email, string password)

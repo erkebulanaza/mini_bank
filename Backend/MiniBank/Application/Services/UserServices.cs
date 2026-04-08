@@ -29,9 +29,16 @@ public class UserServices : IUserServices
         };
     }
 
-    public Task<UserResponseDto> LoginAsync(string username, string password)
+    public async Task<UserResponseDto> LoginAsync(string email, string password)
     {
-        throw new NotImplementedException();
+        var user = await _repository.LoginAsync(email, password);
+
+        return new UserResponseDto()
+        {
+            Email = user.Email,
+            Password = user.Password,
+            Role = user.Role
+        };
     }
 
     public async Task<UserResponseDto> GetUserByIdAsync(Guid id)
