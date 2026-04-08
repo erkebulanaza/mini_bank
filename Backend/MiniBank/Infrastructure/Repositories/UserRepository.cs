@@ -1,6 +1,7 @@
 ﻿using Application.Contracts.Interfaces;
 using Domain.Entities;
 using Infrastructure.Context;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Repositories;
@@ -14,8 +15,12 @@ public class UserRepository : IUserRepository
         _dbContext = dbContext;
     }
 
-    public async Task<User> RegisterAsync(User user)
+    public async Task<User> RegisterAsync(User user, string password)
     {
+
+        var hasher = new PasswordHasher<User>();
+        
+        user.HashPassword(hasher.HashPassword(user, password));
         await _dbContext.Users.AddAsync(user);
         await _dbContext.SaveChangesAsync();
         return user;
@@ -23,8 +28,20 @@ public class UserRepository : IUserRepository
 
     public async Task<User> LoginAsync(string email, string password)
     {
-        return await _dbContext.Users.FirstOrDefaultAsync(u =>
-            u.Email == email && u.Password == password);
+        var user = await _dbContext.Users.FirstOrDefaultAsync(u =>
+            u.Email == email);
+        if (user == null)
+        {
+            throw  new InvalidOperationException();
+        }
+        var hasher = new PasswordHasher<User>();
+        var result = hasher.VerifyHashedPassword(user, user.Password, password);
+
+        if (result == PasswordVerificationResult.Success)
+        {
+            return user;
+        }
+        return null;
 
     }
 
@@ -36,7 +53,9 @@ public class UserRepository : IUserRepository
     public async Task<User> UpdateUserAsync(User user)
     {
         var updatedUser = await _dbContext.Users.FindAsync(user.Id) ?? throw new InvalidOperationException();
-        updatedUser.UpdateUser(user.Name, user.Email, user.Password);
+        var  hasher = new PasswordHasher<User>();
+        
+        updatedUser.UpdateUser(user.Name, user.Email, hasher.HashPassword(user, updatedUser.Password));
         await _dbContext.SaveChangesAsync();
         return updatedUser;
     }
@@ -50,7 +69,7 @@ public class UserRepository : IUserRepository
         }
 
         await _dbContext.SaveChangesAsync();
-        return blockedUser;
+        return blockedUser ?? throw new InvalidOperationException();
     }
 
     public async Task<User> UnblockedUserByIdAsync(Guid id)
@@ -61,7 +80,7 @@ public class UserRepository : IUserRepository
             unblockedUser.UnblockUser();
         }
         await _dbContext.SaveChangesAsync();
-        return unblockedUser;
+        return unblockedUser ?? throw new InvalidOperationException();
     }
 
     public async Task<List<User>> GetAllUsersAsync()

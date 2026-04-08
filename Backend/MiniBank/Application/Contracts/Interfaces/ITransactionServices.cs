@@ -6,5 +6,5 @@ public interface ITransactionServices
 {
     Task<TransactionResponseDto> GetTransactionByIdAsync(Guid id);
     Task<TransactionResponseDto> AddTransactionAsync(CreateTransactionRequestDto transaction);
-    Task<List<TransactionResponseDto>> GetAllTransactionAsync();
+    Task<List<TransactionResponseDto>> GetAllTransactionAsync(Guid userId);
 }

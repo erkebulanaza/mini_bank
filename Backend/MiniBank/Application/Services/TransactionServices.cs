@@ -41,9 +41,9 @@ public class TransactionServices : ITransactionServices
         };
     }
 
-    public async Task<List<TransactionResponseDto>> GetAllTransactionAsync()
+    public async Task<List<TransactionResponseDto>> GetAllTransactionAsync(Guid userId)
     {
-        var transactions = await _transaction.GetAllTransactionAsync();
+        var transactions = await _transaction.GetAllTransactionAsync(userId);
         return transactions.Select(transaction => new TransactionResponseDto
         {
             Id = transaction.Id,

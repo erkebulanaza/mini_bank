@@ -9,8 +9,8 @@ public class User
     public bool IsBlocked { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
-    public decimal Balance { get; set; }
-    public string Role { get; set; }
+    public decimal Balance { get; private set; }
+    public string Role { get; private set; }
 
 
     public User(string name, string email, string password)
@@ -41,5 +41,15 @@ public class User
     public void UnblockUser()
     {
         IsBlocked = false;
+    }
+
+    public void HashPassword(string password)
+    {
+        Password = password;
+    }
+    
+    public void BalanceUpdate(decimal amount)
+    {
+        Balance += amount;
     }
 }

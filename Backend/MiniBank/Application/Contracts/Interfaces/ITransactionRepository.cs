@@ -6,5 +6,5 @@ public interface ITransactionRepository
 {
     Task<Transaction> GetTransactionByIdAsync(Guid id);
     Task<Transaction> AddTransactionAsync(Transaction transaction);
-    Task<List<Transaction>> GetAllTransactionAsync();
+    Task<List<Transaction>> GetAllTransactionAsync(Guid userId);
 }

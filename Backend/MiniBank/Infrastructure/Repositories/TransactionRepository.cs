@@ -21,21 +21,29 @@ public class TransactionRepository : ITransactionRepository
 
     public async Task<Transaction> AddTransactionAsync(Transaction transaction)
     {
-        await _repo.AddAsync(transaction);
         var sender = await _repo.Users.FindAsync(transaction.SenderAccountId);
         var receiver = await _repo.Users.FindAsync(transaction.ReceiverAccountId);
+
+        if (sender == null || receiver == null)
+        {
+            throw  new InvalidOperationException();
+        }
+        
         if (sender.Balance < transaction.Amount || sender.IsBlocked || receiver.IsBlocked)
         {
             throw new InvalidOperationException();
         }
-        sender.Balance -= transaction.Amount;
-        receiver.Balance += transaction.Amount;
+        
+        sender.BalanceUpdate(-transaction.Amount);
+        receiver.BalanceUpdate(+transaction.Amount);
+        
+        await _repo.AddAsync(transaction);
         await _repo.SaveChangesAsync();
         return transaction;
     }
 
-    public async Task<List<Transaction>> GetAllTransactionAsync()
+    public async Task<List<Transaction>> GetAllTransactionAsync(Guid userId)
     {
-        return await _repo.Transactions.ToListAsync();
+        return await _repo.Transactions.Where(t => t.SenderAccountId == userId).ToListAsync();
     }
 }

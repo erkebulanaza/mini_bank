@@ -17,7 +17,7 @@ public class UserServices : IUserServices
     {
         var newUser = new User(user.Name, user.Email, user.Password);
         
-        await _repository.RegisterAsync(newUser);
+        await _repository.RegisterAsync(newUser,  user.Password);
         return new UserResponseDto
         {
             Id = newUser.Id,
@@ -35,6 +35,7 @@ public class UserServices : IUserServices
 
         return new UserResponseDto()
         {
+            Id =  user.Id,
             Email = user.Email,
             Password = user.Password,
             Role = user.Role

@@ -25,9 +25,9 @@ public class TransactionsController : ControllerBase
     }
     
     [HttpGet]
-    public async Task<IActionResult> GetAllTransactionsAsync()
+    public async Task<IActionResult> GetAllTransactionsAsync([FromBody] Guid userId)
     {
-        return Ok(await _service.GetAllTransactionAsync());
+        return Ok(await _service.GetAllTransactionAsync(userId));
     }
 
     [HttpGet("{id}")]
